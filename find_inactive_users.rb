@@ -161,7 +161,7 @@ class InactiveMemberSearch
       info "...#{@repos_completed}/#{@repositories.length} repos completed\n"
     end
 
-    output_file = "github_users_activity_report.csv"
+    output_file = "#{@organization}_activity_report_since_#{@date}.csv"
     CSV.open(output_file, "wb") do |csv|
       csv << ["GitHub username", "Status", "Last activity", "Activity details"]
 
