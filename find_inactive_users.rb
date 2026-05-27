@@ -148,8 +148,8 @@ class InactiveMemberSearch
     info "Analyzing activity for #{@members.length} members and #{@repositories.length} repos for #{@organization}\n"
 
     @repositories.each do |repo|
-      info "rate limit remaining: #{@client.rate_limit.remaining}  "
-      info "analyzing #{repo}"
+      info "rate limit remaining: #{@client.rate_limit.remaining} "
+      info "analyzing #{repo} "
 
       commit_activity(repo)
       issue_activity(repo)
@@ -161,7 +161,7 @@ class InactiveMemberSearch
       info "...#{@repos_completed}/#{@repositories.length} repos completed\n"
     end
 
-output_file = "github_users_activity_report.csv"
+    output_file = "github_users_activity_report.csv"
     CSV.open(output_file, "wb") do |csv|
       csv << ["GitHub username", "Status", "Last activity", "Activity details"]
 
@@ -194,5 +194,9 @@ OptionParser.new do |opts|
   opts.on('-o', '--organization MANDATORY', String, "Org to scan") { |o| options[:organization] = o }
 end.parse!
 
-options[:client] = Octokit::Client.new
+client = Octokit::Client.new
+client.auto_paginate = true
+client.per_page = 100
+
+options[:client] = client
 InactiveMemberSearch.new(options)

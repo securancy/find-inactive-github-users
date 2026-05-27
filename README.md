@@ -45,7 +45,7 @@ source ~/.zshrc
 Navigate to the script directory
 
 ```bash
-cd platform-samples/api/ruby/find-inactive-members
+cd find-inactive-github-members
 ```
 
 Install the GitHub API client gem, perhaps with `sudo`
