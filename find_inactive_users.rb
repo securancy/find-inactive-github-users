@@ -40,11 +40,21 @@ class InactiveMemberSearch
     $stdout.print message
   end
 
+  def member_email(login)
+    email = @client.user(login)[:email] || ""
+    info "Fetched email for #{login}: #{email.empty? ? '[BLANK]' : email} (rate limit remaining: #{@client.rate_limit.remaining})\n"
+    email
+  rescue => e
+    info "Error fetching email for #{login}: #{e.message}\n"
+    ""
+  end
+
   def organization_members
     info "Finding #{@organization} members "
     @members = @client.organization_members(@organization).collect do |m|
       {
         login: m["login"],
+        email: member_email(m["login"]),
         active: false,
         last_active: nil
       }
@@ -163,7 +173,7 @@ class InactiveMemberSearch
 
     output_file = "#{@organization}_activity_report_since_#{@date}.csv"
     CSV.open(output_file, "wb") do |csv|
-      csv << ["GitHub username", "Status", "Last activity", "Activity details"]
+      csv << ["GitHub username", "Email", "Status", "Last activity", "Activity details"]
 
       @members.each do |member|
         if member[:active]
@@ -176,10 +186,10 @@ class InactiveMemberSearch
         else
           status = "Inactive"
           last_active_str = "None detected"
-          details = "No activity detected"
+          details = "No activity ever"
         end
 
-        csv << [member[:login], status, last_active_str, details]
+        csv << [member[:login], member[:email], status, last_active_str, details]
       end
     end
     info "\nSaved report to: #{output_file}\n"
